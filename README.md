@@ -77,15 +77,6 @@ O sistema tem dois perfis de acesso: **Personal** e **Aluno**.
 - O aluno só acessa os treinos que foram atribuídos a ele e só pode enviar comentários em seu próprio nome.
 - As senhas são armazenadas com hash (bcrypt) e nunca em texto puro.
 
-### Melhorias futuras
-
-Funcionalidades planejadas, mas **ainda não implementadas**:
-
-- Histórico consolidado do aluno em uma única tela e área "Minha evolução" para o aluno.
-- Gráficos de evolução de peso e medidas corporais.
-- Dashboard com indicadores no Personal.
-- Busca e filtros nas listas de alunos e exercícios.
-- Upload de imagens, vídeos demonstrativos dos exercícios, calendário de treinos, controle de frequência e controle financeiro.
 
 ## 3. Tecnologias utilizadas
 
