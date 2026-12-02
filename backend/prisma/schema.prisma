@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TipoUsuario {
+  PERSONAL
+  ALUNO
+}
+
+enum TipoComentario {
+  EVOLUCAO
+  DUVIDA
+}
+
+model Usuario {
+  id              Int         @id @default(autoincrement())
+  nome            String
+  email           String      @unique
+  senha           String
+  tipo            TipoUsuario
+  deveTrocarSenha Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  alunosComoUsuario  Aluno[]  @relation("UsuarioAluno")
+  alunosComoPersonal Aluno[]  @relation("PersonalAlunos")
+  treinos            Treino[]
+}
+
+model Aluno {
+  id             Int       @id @default(autoincrement())
+  usuarioId      Int?      @unique
+  personalId     Int
+  nome           String
+  dataNascimento DateTime?
+  telefone       String?
+  objetivo       String?
+  observacoes    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  usuario     Usuario?      @relation("UsuarioAluno", fields: [usuarioId], references: [id])
+  personal    Usuario       @relation("PersonalAlunos", fields: [personalId], references: [id])
+  anamneses   Anamnese[]
+  avaliacoes  Avaliacao[]
+  treinos     AlunoTreino[]
+  comentarios Comentario[]
+}
+
+model Anamnese {
+  id                       Int      @id @default(autoincrement())
+  alunoId                  Int
+  objetivo                 String?
+  historicoAtividadeFisica String?
+  restricoes               String?
+  observacoes              String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  aluno Aluno @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+}
+
+model Avaliacao {
+  id                Int      @id @default(autoincrement())
+  alunoId           Int
+  peso              Float?
+  altura            Float?
+  percentualGordura Float?
+  braco             Float?
+  cintura           Float?
+  quadril           Float?
+  coxa              Float?
+  observacoes       String?
+  data              DateTime @default(now())
+
+  aluno Aluno @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+}
+
+model Exercicio {
+  id            Int      @id @default(autoincrement())
+  nome          String
+  descricao     String?
+  grupoMuscular String?
+  categoria     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  treinos TreinoExercicio[]
+}
+
+model Treino {
+  id         Int      @id @default(autoincrement())
+  personalId Int
+  nome       String
+  descricao  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  personal   Usuario           @relation(fields: [personalId], references: [id])
+  exercicios TreinoExercicio[]
+  alunos     AlunoTreino[]
+}
+
+model AlunoTreino {
+  id          Int      @id @default(autoincrement())
+  alunoId     Int
+  treinoId    Int
+  atribuidoEm DateTime @default(now())
+
+  aluno  Aluno  @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  treino Treino @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+
+  @@unique([alunoId, treinoId])
+}
+
+model TreinoExercicio {
+  id          Int     @id @default(autoincrement())
+  treinoId    Int
+  exercicioId Int
+  series      Int
+  repeticoes  Int
+  carga       Float?
+  intervalo   Int?
+  observacoes String?
+  ordem       Int?
+
+  treino    Treino    @relation(fields: [treinoId], references: [id], onDelete: Cascade)
+  exercicio Exercicio @relation(fields: [exercicioId], references: [id])
+}
+
+// Comentários do aluno para o Personal (evolução ou dúvidas)
+model Comentario {
+  id        Int            @id @default(autoincrement())
+  alunoId   Int
+  tipo      TipoComentario
+  mensagem  String
+  lido      Boolean        @default(false)
+  createdAt DateTime       @default(now())
+
+  aluno Aluno @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+}
